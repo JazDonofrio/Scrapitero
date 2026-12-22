@@ -1147,6 +1147,8 @@ actualiza el valor pero no siempre el sello. Reglas:
   tiene la huella de otra (erratas, espaciado, formato). Ver memoria
   `project_precedencia_fuentes_parcela`.
 
+**Registro de ingresos:** cada intento de login (OK o fallido) queda en `/opt/scrapitero/logs/ingresos.log` (fecha UTC · IP · rol/`fallido` · user-agent; nunca la contraseña). No rota a propósito: el access log de uvicorn se pierde con journald/syslog. Override: `SCRAPITERO_INGRESOS_LOG`.
+
 **Levantar el servidor:**
 ```bash
 cd /opt/scrapitero

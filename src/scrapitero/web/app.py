@@ -118,6 +118,30 @@ def _verify_cookie(value: Optional[str]) -> Optional[str]:
     return None
 
 
+# Registro propio de intentos de ingreso. El access log de uvicorn se pierde con la
+# rotación de journald/syslog (en dic-2026 ya no quedaba nada de octubre), así que los
+# logins van a un archivo aparte que no rota. Una línea por intento, separada por tabs:
+# fecha UTC · IP · resultado (operador/cliente/fallido) · user-agent. Nunca la contraseña.
+_INGRESOS_LOG = Path(os.getenv("SCRAPITERO_INGRESOS_LOG",
+                               "/opt/scrapitero/logs/ingresos.log"))
+_INGRESOS_LOCK = threading.Lock()
+
+
+def _registrar_ingreso(request: Request, role: Optional[str]) -> None:
+    ip = request.client.host if request.client else "-"
+    ua = (request.headers.get("user-agent") or "-").replace("\t", " ")[:200]
+    linea = "\t".join([datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
+                       ip, role or "fallido", ua]) + "\n"
+    try:
+        with _INGRESOS_LOCK:
+            _INGRESOS_LOG.parent.mkdir(parents=True, exist_ok=True)
+            with _INGRESOS_LOG.open("a", encoding="utf-8") as f:
+                f.write(linea)
+    except OSError as e:
+        # Que el registro falle no puede impedir entrar.
+        logger.warning(f"No se pudo registrar el ingreso en {_INGRESOS_LOG}: {e}")
+
+
 def _role_for_password(pw: str) -> Optional[str]:
     """Mapea una contraseña al rol. Comparación en tiempo constante."""
     if OPERADOR_PASSWORD and hmac.compare_digest(pw, OPERADOR_PASSWORD):
@@ -755,8 +779,9 @@ async def login_get(next: str = "/", err: str = "") -> HTMLResponse:
 
 
 @app.post("/login")
-async def login_post(password: str = Form(...), next: str = Form("/")):
+async def login_post(request: Request, password: str = Form(...), next: str = Form("/")):
     role = _role_for_password(password)
+    _registrar_ingreso(request, role)
     if not role:
         return _login_page(error=True, next_url=next or "/")
     # destino: operador → /operador por default; cliente siempre a la raíz
