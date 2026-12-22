@@ -52,6 +52,7 @@ _ETIQUETAS = {
     "arba_idera": "IDERA - geometría catastral",
     "salta_idemsa": "Catastro municipal de Salta (IDEMSA)",
     "salta_idesa": "Catastro provincial de Salta (IDESA)",
+    "mendoza_ide": "Catastro provincial de Mendoza (IDE Mendoza)",
     "sigef_onr": "SIGEF/INCRA - predios rurales",
     "onr_lotes": "ONR - lotes urbanos",
     "catastro": "Catastro",

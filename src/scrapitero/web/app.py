@@ -494,6 +494,7 @@ def _correr_solo_lotes(region_id: str, survey_id: str, country_code: str) -> Non
     - Argentina, Buenos Aires → ARBA/IDERA (`arba_cadastral_fetcher`)
     - Argentina, Salta        → IDEMSA/IDESA (`salta_catastro_fetcher`)
     - Argentina, Santa Fe     → IDESF (`santafe_catastro_fetcher`), en tandas mientras sea parcial
+    - Argentina, Mendoza      → IDE Mendoza (`mendoza_catastro_fetcher`), por ahora sólo San Rafael
     - Brasil                  → SmartGIS (`smartgis_fetcher`), en pasadas mientras sea parcial
     La provincia sale del centro de la zona (Nominatim, gratis): `regions.state_code` está
     vacío en todas las zonas argentinas.
@@ -563,6 +564,17 @@ def _correr_solo_lotes(region_id: str, survey_id: str, country_code: str) -> Non
                         return  # lo pararon desde la web
                 else:
                     raise RuntimeError("El catastro de Santa Fe sigue parcial después de 1000 tandas")
+            elif "mendoza" in prov:
+                from scrapitero.agents.mendoza_catastro_fetcher import (
+                    MendozaCatastroInput, run as mz_run)
+                fuente = "mendoza-catastro-fetcher"
+                _paso_survey(survey_id, fuente)
+                out = mz_run(MendozaCatastroInput(region_id=region_id, survey_id=survey_id))
+                if not out.ok:
+                    raise RuntimeError(out.error or "Catastro de Mendoza falló")
+                res = {"parcelas_insertadas": out.parcelas_insertadas,
+                       "parcelas_actualizadas": out.parcelas_actualizadas,
+                       "fuente": out.fuente_usada, "alcance": "solo lotes"}
             elif "buenos aires" in prov and "ciudad" not in prov:
                 from scrapitero.agents.arba_cadastral_fetcher import ARBAInput, run as arba_run
                 fuente = "arba-cadastral-fetcher"
@@ -576,7 +588,7 @@ def _correr_solo_lotes(region_id: str, survey_id: str, country_code: str) -> Non
             else:
                 raise RuntimeError(
                     f"No hay catastro de lotes cargado para la provincia «{provincia or '¿?'}» "
-                    "(sólo Buenos Aires, Salta y Santa Fe)")
+                    "(sólo Buenos Aires, Salta, Santa Fe y Mendoza)")
         else:
             raise RuntimeError(f"No hay catastro de lotes para el país {country_code}")
 

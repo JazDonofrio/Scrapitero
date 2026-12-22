@@ -101,6 +101,22 @@ def _santafe(cca: Optional[str], nom: Optional[str]) -> Optional[str]:
     return None
 
 
+def _mendoza(cca: Optional[str], nom: Optional[str]) -> Optional[str]:
+    """Mendoza (IDE Mendoza). Nomenclatura de 21:
+    '{dpto:2}{distrito:2}{sección:2}{manzana:4}{parcela:6}{subparcela:4}{dígito:1}'.
+
+    Ej.: '170119007500001300001' → dpto 17, distrito 01, sección 19, manzana '0075',
+    parcela '000013'. Los lotes sin manzana asignada llevan coordenadas en su lugar
+    ('17' + x:7 + y:7 en Gauss-Krüger faja 2, o distrito 99 si son rurales): se reconocen
+    porque el campo parcela no arranca con '000', y dan None.
+    """
+    if nom:
+        m = re.match(r"(\d{2})(\d{2})(\d{2})(\d{4})000\d{3}\d{4}\d$", nom.strip())
+        if m and m.group(2) != "99" and m.group(4) != "0000":
+            return "".join(m.groups())
+    return None
+
+
 # Registry: fuente_parcela → parser
 _PARSERS: dict[str, Callable[[Optional[str], Optional[str]], Optional[str]]] = {
     "arba_carto": _arba,
@@ -109,6 +125,7 @@ _PARSERS: dict[str, Callable[[Optional[str], Optional[str]], Optional[str]]] = {
     "salta_idesa": _salta_idesa,
     "smartgis_vg": _smartgis_vg,
     "santafe_idesf": _santafe,
+    "mendoza_ide": _mendoza,
 }
 
 

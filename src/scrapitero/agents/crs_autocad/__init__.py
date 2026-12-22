@@ -11,6 +11,8 @@ así que el mismo molde vale para cualquier archivo en ese sistema.
 
 Sin molde para el EPSG, no se escribe nada (el archivo sale como antes).
 Moldes: 22175 (PGA98.Argentina-5), de relevamiento_Bolivar_2026-10-13.dwg (14-oct-2026).
+        22172 (PGA98.Argentina-2), derivado del 22175 corriendo meridiano y falso este
+        (22-dic-2026): no lo escribió Map 3D, falta validarlo en AutoCAD.
 """
 
 import json

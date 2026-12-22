@@ -52,10 +52,14 @@ def epsg_dxf(pais: Optional[str], lon: float, lat: float) -> int:
 
     Argentina en la faja 3 (meridiano -66°, de -67,5° a -64,5°: Salta, Jujuy, Tucumán) sale en
     «PGA98.Argentina-3» = EPSG:22173, pedido de Jaz el 8-oct-2026 para Salta; en la faja 5 de
-    Buenos Aires la deformación llegaba al 0,4 %. El resto de Argentina sigue en faja 5."""
+    Buenos Aires la deformación llegaba al 0,4 %. En la faja 2 (meridiano -69°, de -70,5° a
+    -67,5°: Mendoza, San Juan, Neuquén) sale en «PGA98.Argentina-2» = EPSG:22172, pedido del
+    cliente para San Rafael el 22-dic-2026. El resto de Argentina sigue en faja 5."""
     p = (pais or "").upper()
     if p in ("ARG", "AR") and -67.5 <= lon < -64.5:
         return 22173
+    if p in ("ARG", "AR") and -70.5 <= lon < -67.5:
+        return 22172
     return _CRS_DXF_POR_PAIS.get(p) or utm_epsg(lon, lat)
 
 

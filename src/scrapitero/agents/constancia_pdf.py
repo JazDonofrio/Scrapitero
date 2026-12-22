@@ -190,7 +190,7 @@ def _construir(conn, sid: str) -> tuple[_Ficha, dict]:
     fuentes = Counter(f[0] for f in filas)
     es_salta = any((k or "").startswith("salta_") for k in fuentes)
     fuentes_sin_parser = sorted({f[0] or "sin fuente" for f, c in zip(filas, codigos)
-                                 if not c} - _NO_CATASTRO - {"salta_idesa"})
+                                 if not c} - _NO_CATASTRO - {"salta_idesa", "mendoza_ide"})
 
     def moda(i):
         c = Counter(f[i] for f in filas if f[i])
